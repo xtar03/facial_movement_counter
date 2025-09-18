@@ -1,0 +1,15 @@
+#video-container {
+    margin: 0 auto;
+    border: 3px solid #333;
+    border-radius: 10px;
+    overflow: hidden;
+    max-width: 100%;
+    background-color: #aa0707;
+}
+
+canvas {
+    border-radius: 10px;
+    display: block;
+    width: 100%;
+    height: auto;
+}
