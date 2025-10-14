@@ -1,80 +1,232 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Detector Facial | Interfaz Clásica</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Detector Facial | facial_movement</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/styles.css"/>
 </head>
 <body class="d-flex flex-column min-vh-100">
 
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-        <div class="container-fluid">
-            <a class="navbar-brand" href="#">👁️ Detector Facial</a>
-        </div>
-    </nav>
+  <!-- NAV -->
+  <nav class="navbar navbar-dark bg-dark mb-3">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="#">👁️ facial_movement</a>
+      <span class="navbar-text text-secondary small">Front ↔ Back integrados</span>
+    </div>
+  </nav>
 
-    <main class="container mt-4 flex-grow-1">
-        <h2 class="text-center mb-4">Análisis de Expresiones en Tiempo Real</h2>
-        
-        <div class="row justify-content-center">
-            <div class="col-lg-8 text-center">
-                <div id="loading-message">
-                    <p>Cargando modelos... Por favor, permite el acceso a tu cámara.</p>
-                    <div class="spinner-border" role="status"><span class="visually-hidden">Loading...</span></div>
-                </div>
-                <div id="video-container" class="position-relative d-inline-block" style="visibility: hidden;">
-                    <video id="video" class="d-none" width="720px" height="560px"></video>
-                    <canvas id="canvas" width="720px" height="560px"></canvas>
-                </div>
+  <main class="container pb-4">
+
+    <div class="row g-4">
+      <!-- Columna izquierda: video y contadores -->
+      <div class="col-lg-7">
+        <div class="card mb-3">
+          <div class="card-header d-flex align-items-center justify-content-between">
+            <span>Detección en vivo</span>
+            <div class="small text-muted" id="loading-message">Inicializando cámara…</div>
+          </div>
+          <div class="card-body text-center">
+            <div id="video-container" class="position-relative d-inline-block" style="visibility:hidden;">
+              <video id="video" class="d-none" width="720" height="560"></video>
+              <canvas id="canvas" width="720" height="560"></canvas>
             </div>
+          </div>
+        </div>
 
-            <div class="col-lg-4">
-                <h3 class="text-center mb-3">Contadores y Sensibilidad</h3>
-                
-                <div class="card text-center mb-3">
-                    <div class="card-header">Parpadeos</div>
-                    <div class="card-body">
-                        <h1 id="blink-counter" class="display-4">0</h1>
-                        <label for="blink-slider" class="form-label mt-2">Sensibilidad (<span id="blink-value">0.23</span>)</label>
-                        <input type="range" class="form-range" min="15" max="35" value="23" id="blink-slider">
-                    </div>
-                </div>
-
-                <div class="card text-center mb-3">
-                    <div class="card-header">Movimientos de Cejas</div>
-                    <div class="card-body">
-                        <h1 id="eyebrow-counter" class="display-4">0</h1>
-                        <label for="eyebrow-slider" class="form-label mt-2">Sensibilidad (<span id="eyebrow-value">0.175</span>)</label>
-                        <input type="range" class="form-range" min="150" max="220" value="175" id="eyebrow-slider">
-                    </div>
-                </div>
-
-                <div class="card text-center">
-                    <div class="card-header">Movimientos de Boca</div>
-                    <div class="card-body">
-                        <h1 id="mouth-counter" class="display-4">0</h1>
-                        <label for="mouth-slider" class="form-label mt-2">Sensibilidad (<span id="mouth-value">0.65</span>)</label>
-                        <input type="range" class="form-range" min="40" max="80" value="65" id="mouth-slider">
-                    </div>
-                </div>
+        <!-- Contadores + Sensibilidad -->
+        <div class="row g-3">
+          <div class="col-md-4">
+            <div class="card text-center h-100">
+              <div class="card-header">Parpadeos</div>
+              <div class="card-body">
+                <h1 id="blink-counter" class="display-4">0</h1>
+                <label class="form-label">Sensibilidad (<span id="blink-value">0.23</span>)</label>
+                <input id="blink-slider" type="range" class="form-range" min="15" max="35" value="23"/>
+              </div>
             </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card text-center h-100">
+              <div class="card-header">Cejas levantadas</div>
+              <div class="card-body">
+                <h1 id="eyebrow-counter" class="display-4">0</h1>
+                <label class="form-label">Sensibilidad (<span id="eyebrow-value">0.15</span>)</label>
+                <input id="eyebrow-slider" type="range" class="form-range" min="10" max="30" value="15"/>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card text-center h-100">
+              <div class="card-header">Boca abierta</div>
+              <div class="card-body">
+                <h1 id="mouth-counter" class="display-4">0</h1>
+                <label class="form-label">Sensibilidad (<span id="mouth-value">0.60</span>)</label>
+                <input id="mouth-slider" type="range" class="form-range" min="30" max="90" value="60"/>
+              </div>
+            </div>
+          </div>
         </div>
-    </main>
+      </div>
 
-    <footer class="footer mt-auto py-3 bg-dark text-white">
-        <div class="container text-center">
-            <span>Desarrollado por Axel Avilés González &copy; 2025</span>
-        </div>
-    </footer>
+      <!-- Columna derecha: Tablas -->
+      <div class="col-lg-5">
+        <!-- Último estatus -->
+        <details class="accordion-detail mb-3" open>
+          <summary><b class="fs-5">Último estatus</b></summary>
 
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js" crossorigin="anonymous"></script>
-    
-    <script src="js/app.js"></script>
+          <div class="d-flex align-items-center gap-2 my-2">
+            <select id="selUltimoTipo" class="form-select w-auto">
+              <option value="eyes">Ojos</option>
+              <option value="eyebrows">Cejas</option>
+              <option value="mouth">Boca</option>
+            </select>
+            <button id="btnUltimo" class="btn btn-sm btn-primary">Actualizar</button>
+          </div>
 
+          <div class="card shadow-sm">
+            <div class="card-body p-0">
+              <table class="table table-sm mb-0">
+                <thead>
+                  <tr><th>Estado</th><th>Fecha y hora</th></tr>
+                </thead>
+                <tbody id="tbodyUltimo">
+                  <tr><td colspan="2" class="text-muted">Sin datos</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+
+        <!-- Últimos 5 estatus -->
+        <details class="accordion-detail mb-3">
+          <summary><b class="fs-5">Últimos 5 estatus</b></summary>
+
+          <div class="d-flex align-items-center gap-2 my-2">
+            <select id="selUltimos5Tipo" class="form-select w-auto">
+              <option value="eyes">Ojos</option>
+              <option value="eyebrows">Cejas</option>
+              <option value="mouth">Boca</option>
+            </select>
+            <button id="btnUltimos5" class="btn btn-sm btn-primary">Actualizar</button>
+          </div>
+
+          <div class="card shadow-sm">
+            <div class="card-body p-0">
+              <table class="table table-sm mb-0">
+                <thead>
+                  <tr><th>#</th><th>Estado</th><th>Fecha y hora</th></tr>
+                </thead>
+                <tbody id="tbodyUltimos5">
+                  <tr><td colspan="3" class="text-muted">Sin datos</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+
+        <!-- Contar por rango -->
+        <details class="accordion-detail mb-3">
+          <summary><b class="fs-5">Contar movimientos por rango de días</b></summary>
+
+          <div class="row g-2 my-2">
+            <div class="col-auto">
+              <select id="selRangoTipo" class="form-select">
+                <option value="eyes">Ojos</option>
+                <option value="eyebrows">Cejas</option>
+                <option value="mouth">Boca</option>
+              </select>
+            </div>
+            <div class="col">
+              <label class="form-label small mb-0">Desde</label>
+              <input id="desdeRango" type="date" class="form-control"/>
+            </div>
+            <div class="col">
+              <label class="form-label small mb-0">Hasta</label>
+              <input id="hastaRango" type="date" class="form-control"/>
+            </div>
+            <div class="col-auto d-flex align-items-end">
+              <button id="btnRango" class="btn btn-sm btn-primary">Contar</button>
+            </div>
+          </div>
+
+          <div class="card shadow-sm">
+            <div class="card-body p-0">
+              <table class="table table-sm mb-0">
+                <thead>
+                  <tr><th>Estado</th><th>Cantidad</th></tr>
+                </thead>
+                <tbody id="tbodyPorRango">
+                  <tr><td colspan="2" class="text-muted">Sin datos</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+
+        <!-- Contar por día -->
+        <details class="accordion-detail">
+          <summary><b class="fs-5">Contar movimiento por día</b></summary>
+
+          <div class="row g-2 my-2">
+            <div class="col-auto">
+              <select id="selDiaTipo" class="form-select">
+                <option value="eyes">Ojos</option>
+                <option value="eyebrows">Cejas</option>
+                <option value="mouth">Boca</option>
+              </select>
+            </div>
+            <div class="col">
+              <label class="form-label small mb-0">Desde</label>
+              <input id="desdeDia" type="date" class="form-control"/>
+            </div>
+            <div class="col">
+              <label class="form-label small mb-0">Hasta</label>
+              <input id="hastaDia" type="date" class="form-control"/>
+            </div>
+            <div class="col-auto d-flex align-items-end">
+              <button id="btnDia" class="btn btn-sm btn-primary">Contar</button>
+            </div>
+          </div>
+
+          <div class="card shadow-sm">
+            <div class="card-body p-0">
+              <table class="table table-sm mb-0">
+                <thead>
+                  <tr><th>Fecha</th><th>Estado</th><th>Cantidad</th></tr>
+                </thead>
+                <tbody id="tbodyPorDia">
+                  <tr><td colspan="3" class="text-muted">Sin datos</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="footer mt-auto py-3 bg-dark text-white">
+    <div class="container text-center">
+      <span>Desarrollado por Axiles Vilaves Zalezgon</span>
+    </div>
+  </footer>
+
+  <!-- MediaPipe FaceMesh (si usas esto) -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js" crossorigin="anonymous"></script>
+
+  <!-- Tu lógica -->
+  <script>
+    // Ajusta esto si tu API corre en otra URL/puerto
+    window.API_BASE = window.API_BASE || "http://localhost:5000";
+    window.API_TZ   = "America/Mexico_City";
+  </script>
+  <script src="js/app.js"></script>
 </body>
 </html>
